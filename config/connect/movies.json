@@ -1,0 +1,11 @@
+{
+  "name": "movies-source",
+  "config": {
+    "connector.class": "FileStreamSourceConnector",
+    "tasks.max": "1",
+    "file": "/data/dump/movies.ndjson",
+    "topic": "raw.movies",
+    "key.converter": "org.apache.kafka.connect.storage.StringConverter",
+    "value.converter": "org.apache.kafka.connect.storage.StringConverter"
+  }
+}

@@ -1,0 +1,21 @@
+groups:
+  - name: kafka-labs
+    rules:
+      - alert: DlqNotEmpty
+        expr: increase(etl_dlq_total[5m]) > 0
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: "В etl-dlq появились ошибочные записи"
+      - alert: FraudLatencyHigh
+        expr: histogram_quantile(0.95, rate(fraud_process_latency_ms_bucket[5m])) > 2000
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "p95 задержки фрод-детектора > 2 секунд"
+      - alert: IotTemperatureAnomaly
+        expr: iot_anomalies_last_batch > 0
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: "Обнаружены температурные аномалии в окнах IoT"
