@@ -15,6 +15,10 @@ x-app: &app
     RANDOM_SEED: "42"
     STATE_DIR: /state
     CLICKHOUSE_HOST: clickhouse
+    CLICKHOUSE_PORT: "8123"
+    CLICKHOUSE_DATABASE: kafka_labs
+    CLICKHOUSE_USER: default
+    CLICKHOUSE_PASSWORD: secret
   volumes:
     - state_data:/state
 
@@ -119,11 +123,19 @@ services:
     image: clickhouse/clickhouse-server:24.8
     container_name: clickhouse
     ports: ["8123:8123"]
+    environment:
+      CLICKHOUSE_PASSWORD: secret
     volumes:
       - ./config/clickhouse/init.sql:/docker-entrypoint-initdb.d/init.sql
       - clickhouse_data:/var/lib/clickhouse
     ulimits:
       nofile: {soft: 262144, hard: 262144}
+    healthcheck:
+      test: ["CMD", "clickhouse-client", "--password", "secret", "--query", "SELECT 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
 
   connect:
     image: confluentinc/cp-kafka-connect:7.7.1
@@ -149,8 +161,9 @@ services:
       CONNECT_REST_ADVERTISED_HOST_NAME: connect
 
   spark:
-    image: apache/spark-py:3.5.5
+    image: apache/spark:3.5.5
     container_name: spark
+    user: root
     profiles: ["iot"]
     depends_on:
       - kafka1
@@ -165,8 +178,25 @@ services:
       IOT_CHECKPOINT: /state/iot-checkpoint
     command: >
       /opt/spark/bin/spark-submit
+      --master local[2]
       --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.5
       /app/iot/spark_job.py
+
+  iot-window-writer:
+    <<: *app
+    container_name: iot-window-writer
+    command: ["python", "-m", "iot.window_writer"]
+    ports: ["9104:9104"]
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+      kafka1:
+        condition: service_started
+      kafka2:
+        condition: service_started
+      kafka3:
+        condition: service_started
+    restart: unless-stopped
 
   # ---------- Часть 1 ----------
   logs-processor:
@@ -199,10 +229,14 @@ services:
     command: ["python", "-m", "etl.loader"]
     ports: ["9103:9103"]
     depends_on:
-      - clickhouse
-      - kafka1
-      - kafka2
-      - kafka3
+      clickhouse:
+        condition: service_healthy
+      kafka1:
+        condition: service_started
+      kafka2:
+        condition: service_started
+      kafka3:
+        condition: service_started
     restart: unless-stopped
 
   events-dumper:

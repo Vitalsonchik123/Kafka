@@ -22,7 +22,7 @@ raw = (
     spark.readStream.format("kafka")
     .option("kafka.bootstrap.servers", BOOTSTRAP)
     .option("subscribe", TOPIC)
-    .option("startingOffsets", "latest")
+    .option("startingOffsets", "earliest")
     .load()
 )
 
