@@ -18,61 +18,90 @@ x-app: &app
   volumes:
     - state_data:/state
 
-x-kafka-common: &kafka-common
-  image: apache/kafka:3.9.1
-  environment:
-    KAFKA_PROCESS_ROLES: broker,controller
-    KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka1:9093,2@kafka2:9093,3@kafka3:9093
-    KAFKA_LISTENERS: INTERNAL://:9092,EXTERNAL://:29092,CONTROLLER://:9093
-    KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
-    KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
-    KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
-    KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
-    KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
-    KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
-    KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
-    KAFKA_MIN_INSYNC_REPLICAS: 2
-    KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
-    CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk"
-
 services:
   kafka1:
-    <<: *kafka-common
+    image: apache/kafka:3.9.1
     container_name: kafka1
     environment:
       KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka1:9093,2@kafka2:9093,3@kafka3:9093
+      KAFKA_LISTENERS: INTERNAL://:9092,EXTERNAL://:29092,CONTROLLER://:9093
       KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka1:9092,EXTERNAL://localhost:29091
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+      KAFKA_MIN_INSYNC_REPLICAS: 2
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk"
     ports: ["29091:29092"]
     volumes: [kafka1_data:/var/lib/kafka/data]
     healthcheck:
-      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1"]
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
       interval: 10s
       timeout: 10s
       retries: 12
+      start_period: 30s
 
   kafka2:
-    <<: *kafka-common
+    image: apache/kafka:3.9.1
     container_name: kafka2
     environment:
       KAFKA_NODE_ID: 2
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka1:9093,2@kafka2:9093,3@kafka3:9093
+      KAFKA_LISTENERS: INTERNAL://:9092,EXTERNAL://:29092,CONTROLLER://:9093
       KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka2:9092,EXTERNAL://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+      KAFKA_MIN_INSYNC_REPLICAS: 2
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk"
     ports: ["29092:29092"]
     volumes: [kafka2_data:/var/lib/kafka/data]
-    depends_on:
-      kafka1:
-        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
 
   kafka3:
-    <<: *kafka-common
+    image: apache/kafka:3.9.1
     container_name: kafka3
     environment:
       KAFKA_NODE_ID: 3
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka1:9093,2@kafka2:9093,3@kafka3:9093
+      KAFKA_LISTENERS: INTERNAL://:9092,EXTERNAL://:29092,CONTROLLER://:9093
       KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka3:9092,EXTERNAL://localhost:29093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+      KAFKA_MIN_INSYNC_REPLICAS: 2
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk"
     ports: ["29093:29092"]
     volumes: [kafka3_data:/var/lib/kafka/data]
-    depends_on:
-      kafka1:
-        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
 
   kafka-ui:
     image: provectuslabs/kafka-ui:latest
@@ -82,8 +111,9 @@ services:
       KAFKA_CLUSTERS_0_NAME: local
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka1:9092,kafka2:9092,kafka3:9092
     depends_on:
-      kafka3:
-        condition: service_healthy
+      - kafka1
+      - kafka2
+      - kafka3
 
   clickhouse:
     image: clickhouse/clickhouse-server:24.8
@@ -100,8 +130,9 @@ services:
     container_name: connect
     ports: ["8083:8083"]
     depends_on:
-      kafka3:
-        condition: service_healthy
+      - kafka1
+      - kafka2
+      - kafka3
     volumes:
       - ./data/dump:/data/dump
     environment:
@@ -122,8 +153,9 @@ services:
     container_name: spark
     profiles: ["iot"]
     depends_on:
-      kafka3:
-        condition: service_healthy
+      - kafka1
+      - kafka2
+      - kafka3
     volumes:
       - .:/app
       - state_data:/state
@@ -143,8 +175,9 @@ services:
     command: ["python", "-m", "logs.processor"]
     ports: ["9101:9101"]
     depends_on:
-      kafka3:
-        condition: service_healthy
+      - kafka1
+      - kafka2
+      - kafka3
     restart: unless-stopped
 
   # ---------- Часть 3 ----------
@@ -154,8 +187,9 @@ services:
     command: ["python", "-m", "fraud.detector"]
     ports: ["9102:9102"]
     depends_on:
-      kafka3:
-        condition: service_healthy
+      - kafka1
+      - kafka2
+      - kafka3
     restart: unless-stopped
 
   # ---------- Часть 5 ----------
@@ -165,10 +199,10 @@ services:
     command: ["python", "-m", "etl.loader"]
     ports: ["9103:9103"]
     depends_on:
-      clickhouse:
-        condition: service_started
-      kafka3:
-        condition: service_healthy
+      - clickhouse
+      - kafka1
+      - kafka2
+      - kafka3
     restart: unless-stopped
 
   events-dumper:
@@ -179,8 +213,9 @@ services:
       - state_data:/state
       - ./data/dump:/app/data/dump
     depends_on:
-      kafka3:
-        condition: service_healthy
+      - kafka1
+      - kafka2
+      - kafka3
     restart: unless-stopped
 
   recommendations-dumper:
@@ -191,8 +226,9 @@ services:
       - state_data:/state
       - ./data/dump:/app/data/dump
     depends_on:
-      kafka3:
-        condition: service_healthy
+      - kafka1
+      - kafka2
+      - kafka3
     restart: unless-stopped
 
   # ---------- Часть 4 ----------
@@ -201,8 +237,9 @@ services:
     container_name: movie-producer
     command: ["python", "-m", "producer.movie_producer"]
     depends_on:
-      kafka3:
-        condition: service_healthy
+      - kafka1
+      - kafka2
+      - kafka3
     restart: unless-stopped
 
   event-generator:
@@ -210,8 +247,9 @@ services:
     container_name: movie-event-generator
     command: ["python", "-m", "producer.event_generator"]
     depends_on:
-      kafka3:
-        condition: service_healthy
+      - kafka1
+      - kafka2
+      - kafka3
     restart: unless-stopped
 
   recommender:
@@ -219,8 +257,9 @@ services:
     container_name: movie-recommender
     command: ["python", "-m", "consumer.recommendation_consumer"]
     depends_on:
-      kafka3:
-        condition: service_healthy
+      - kafka1
+      - kafka2
+      - kafka3
     restart: unless-stopped
 
   recommendation-api:
@@ -229,8 +268,9 @@ services:
     command: ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
     ports: ["8000:8000"]
     depends_on:
-      kafka3:
-        condition: service_healthy
+      - kafka1
+      - kafka2
+      - kafka3
     restart: unless-stopped
 
   # ---------- Мониторинг ----------
