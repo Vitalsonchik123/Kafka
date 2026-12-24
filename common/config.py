@@ -1,5 +1,6 @@
 """Централизованная конфигурация стенда."""
 import os
+from dataclasses import dataclass
 
 
 def env_str(name: str, default: str) -> str:
@@ -32,6 +33,7 @@ STATE_DIR = env_str("STATE_DIR", "/state")
 MOVIES_TOPIC = env_str("MOVIES_TOPIC", "movies")
 USER_EVENTS_TOPIC = env_str("USER_EVENTS_TOPIC", "user-events")
 RECOMMENDATIONS_TOPIC = env_str("RECOMMENDATIONS_TOPIC", "recommendations")
+DLQ_TOPIC = env_str("DLQ_TOPIC", "recommendations-dlq")
 ETL_DLQ_TOPIC = env_str("ETL_DLQ_TOPIC", "etl-dlq")
 RECOMMENDER_GROUP = env_str("RECOMMENDER_GROUP", "movie-recommender")
 MOVIES_CSV = env_str("MOVIES_CSV", "data/top10K-TMDB-movies.csv")
@@ -39,6 +41,11 @@ TOP_N = env_int("TOP_N", 10)
 ENGINE_USERS = env_int("ENGINE_USERS", 300)
 EVENTS_PER_SECOND = env_int("EVENTS_PER_SECOND", 5)
 RANDOM_SEED = env_int("RANDOM_SEED", 42)
+API_HOST = env_str("API_HOST", "0.0.0.0")
+API_PORT = env_int("API_PORT", 8000)
+MOVIE_PRODUCER_RATE = env_float("MOVIE_PRODUCER_RATE", 1000.0)
+MOVIE_PRODUCER_SLEEP_SECONDS = env_int("MOVIE_PRODUCER_SLEEP_SECONDS", 3600)
+EVENT_GENERATOR_START_DELAY_SECONDS = env_int("EVENT_GENERATOR_START_DELAY_SECONDS", 10)
 
 # Часть 1: логи
 WEB_LOGS_TOPIC = env_str("WEB_LOGS_TOPIC", "web-logs")
@@ -77,3 +84,27 @@ CLICKHOUSE_PASSWORD = env_str("CLICKHOUSE_PASSWORD", "")
 RAW_MOVIES_TOPIC = env_str("RAW_MOVIES_TOPIC", "raw.movies")
 RAW_EVENTS_TOPIC = env_str("RAW_EVENTS_TOPIC", "raw.events")
 RAW_RECOMMENDATIONS_TOPIC = env_str("RAW_RECOMMENDATIONS_TOPIC", "raw.recommendations")
+
+
+@dataclass(frozen=True)
+class Settings:
+    """Совместимость со старым кодом части 4 (SETTINGS.bootstrap_servers и т.д.)."""
+    bootstrap_servers: str = KAFKA_BOOTSTRAP_SERVERS
+    movies_topic: str = MOVIES_TOPIC
+    user_events_topic: str = USER_EVENTS_TOPIC
+    recommendations_topic: str = RECOMMENDATIONS_TOPIC
+    dlq_topic: str = DLQ_TOPIC
+    recommender_group: str = RECOMMENDER_GROUP
+    movies_csv: str = MOVIES_CSV
+    top_n: int = TOP_N
+    engine_users: int = ENGINE_USERS
+    random_seed: int = RANDOM_SEED
+    events_per_second: int = EVENTS_PER_SECOND
+    api_host: str = API_HOST
+    api_port: int = API_PORT
+    movie_producer_rate: float = MOVIE_PRODUCER_RATE
+    movie_producer_sleep_seconds: int = MOVIE_PRODUCER_SLEEP_SECONDS
+    event_generator_start_delay: int = EVENT_GENERATOR_START_DELAY_SECONDS
+
+
+SETTINGS = Settings()

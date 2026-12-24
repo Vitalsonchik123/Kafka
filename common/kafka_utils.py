@@ -12,9 +12,9 @@ from confluent_kafka.admin import AdminClient, NewTopic
 logger = logging.getLogger(__name__)
 
 TOPIC_SPECS = {
-    "movies": {"partitions": 3, "replication_factor": 1},
-    "user-events": {"partitions": 3, "replication_factor": 1},
-    "recommendations": {"partitions": 3, "replication_factor": 1},
+    "movies": {"partitions": 3, "replication_factor": 3},
+    "user-events": {"partitions": 3, "replication_factor": 3},
+    "recommendations": {"partitions": 3, "replication_factor": 3},
     "recommendations-dlq": {"partitions": 1, "replication_factor": 1},
 }
 
