@@ -33,7 +33,7 @@ def build_producer(bootstrap_servers: str) -> Producer:
             "bootstrap.servers": bootstrap_servers,
             "linger.ms": 0,
             "acks": "all",
-            "enable.idempotence": True,
+            "enable.idempotence": False,
             "compression.type": "snappy",
             "client.id": "movie-recommendation-producer",
         }

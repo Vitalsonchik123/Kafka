@@ -147,6 +147,7 @@ services:
       - kafka3
     volumes:
       - ./data/dump:/data/dump
+      - connect_plugins:/usr/share/kafka/connect-plugins
     environment:
       CONNECT_BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
       CONNECT_GROUP_ID: kafka-labs-connect
@@ -159,6 +160,21 @@ services:
       CONNECT_KEY_CONVERTER: org.apache.kafka.connect.storage.StringConverter
       CONNECT_VALUE_CONVERTER: org.apache.kafka.connect.storage.StringConverter
       CONNECT_REST_ADVERTISED_HOST_NAME: connect
+      CONNECT_PLUGIN_PATH: /usr/share/java,/usr/share/kafka/connect-plugins
+
+  connect-plugins:
+    image: apache/kafka:3.9.1
+    container_name: connect-plugins
+    profiles: ["tools"]
+    user: root
+    volumes:
+      - connect_plugins:/plugins
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        cp /opt/kafka/libs/connect-file-*.jar /plugins/ &&
+        chmod 644 /plugins/*.jar &&
+        ls -l /plugins/ && echo "plugin copied"
 
   spark:
     image: apache/spark:3.5.5
@@ -309,7 +325,7 @@ services:
 
   # ---------- Мониторинг ----------
   prometheus:
-    image: prom/prometheus:2.55.1
+    image: prom/prometheus:v2.55.1
     container_name: prometheus
     ports: ["9090:9090"]
     volumes:
@@ -342,3 +358,4 @@ volumes:
   state_data:
   clickhouse_data:
   grafana_data:
+  connect_plugins:

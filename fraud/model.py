@@ -1,4 +1,4 @@
-"""Часть 3. ML-модель для фрод-детекции."""
+"""Часть 3. Обучение LogisticRegression на синтетике, сохранение в /state."""
 import os
 
 import joblib
@@ -14,23 +14,25 @@ SEED = 42
 
 
 def make_dataset(n: int, rng: np.random.Generator):
+    """Синтетика с ПЕРЕКРЫВАЮЩИМИСЯ диапазонами: классы не разделимы тривиально,
+    модель ошибается — метрики правдоподобны."""
     rows, labels = [], []
     for _ in range(n):
         fraud = rng.random() < 0.25
         if fraud:
-            amount = rng.uniform(1200, 5000)
-            attempts = rng.integers(5, 12)
-            cards = rng.integers(4, 8)
+            amount = rng.uniform(800, 5000)
+            attempts = rng.integers(3, 12)
+            cards = rng.integers(2, 8)
             new_device = int(rng.random() < 0.7)
             mismatch = int(rng.random() < 0.6)
-            age = int(rng.integers(0, 3))
+            age = int(rng.integers(0, 60))
         else:
-            amount = rng.uniform(10, 1100)
-            attempts = rng.integers(1, 5)
-            cards = rng.integers(1, 4)
-            new_device = int(rng.random() < 0.1)
-            mismatch = int(rng.random() < 0.1)
-            age = int(rng.integers(3, 900))
+            amount = rng.uniform(10, 2000)
+            attempts = rng.integers(1, 8)
+            cards = rng.integers(1, 6)
+            new_device = int(rng.random() < 0.2)
+            mismatch = int(rng.random() < 0.2)
+            age = int(rng.integers(1, 900))
         rows.append([amount / 5000, attempts / 12, cards / 8,
                      new_device, mismatch, age / 900])
         labels.append(int(fraud))

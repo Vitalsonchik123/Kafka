@@ -1,5 +1,6 @@
 """Часть 2. iot-windows -> ClickHouse iot_windows, метрики на :9104."""
 import json
+from datetime import datetime
 
 import clickhouse_connect
 from prometheus_client import Counter, Gauge, start_http_server
@@ -19,6 +20,11 @@ DEVICES = Gauge("iot_devices_seen", "Уникальных устройств в 
 ANOMALIES = Gauge("iot_anomalies_last_batch", "Аномалии в последнем пакете")
 
 
+def parse_ts(value: str) -> datetime:
+    """Spark отдаёт границы окна строкой '2026-12-25 21:40:10' -> datetime."""
+    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+
 def run() -> None:
     start_http_server(9104)
     consumer = build_consumer("iot-window-writer", [config.IOT_WINDOWS_TOPIC])
@@ -32,7 +38,9 @@ def run() -> None:
         for msg in records:
             try:
                 w = json.loads(msg.value().decode("utf-8"))
-                rows.append((w["device_id"], w["window_start"], w["window_end"],
+                rows.append((w["device_id"],
+                             parse_ts(w["window_start"]),
+                             parse_ts(w["window_end"]),
                              int(w["n"]), int(w["anomalies"]), float(w["avg_temp"])))
                 anomalies += int(w["anomalies"])
                 devices.add(w["device_id"])

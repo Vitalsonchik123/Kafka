@@ -23,6 +23,7 @@ raw = (
     .option("kafka.bootstrap.servers", BOOTSTRAP)
     .option("subscribe", TOPIC)
     .option("startingOffsets", "earliest")
+    .option("failOnDataLoss", "false")
     .load()
 )
 

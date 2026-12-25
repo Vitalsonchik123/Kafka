@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: kafka-labs
+    folder: Kafka Labs
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

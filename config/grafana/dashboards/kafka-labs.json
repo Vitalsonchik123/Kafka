@@ -1,0 +1,33 @@
+{
+  "uid": "kafka-labs",
+  "title": "Kafka стенд",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "time": {"from": "now-15m", "to": "now"},
+  "panels": [
+    {
+      "id": 1, "type": "timeseries", "title": "Логи по уровням (rate 1m)",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "sum by (level) (rate(logs_processed_total[1m]))", "legendFormat": "{{level}}"}]
+    },
+    {
+      "id": 2, "type": "timeseries", "title": "Алерты фрода по приоритету",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "sum by (priority) (rate(fraud_alerts_total[1m]))", "legendFormat": "{{priority}}"}]
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "p95 задержки детектора, мс",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "histogram_quantile(0.95, rate(fraud_process_latency_ms_bucket[1m]))", "legendFormat": "p95"}]
+    },
+    {
+      "id": 4, "type": "timeseries", "title": "ETL: записей в секунду",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "sum by (source) (rate(etl_written_total[1m]))", "legendFormat": "{{source}}"}]
+    }
+  ]
+}
